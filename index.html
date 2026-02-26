@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Projetos | RBS Desenvolvimento Imobiliário</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        
+        .rbs-blue { color: #1e40af; }
+        .rbs-bg-blue { background-color: #1e40af; }
+        
+        /* Ajuste do Background Hero para GitHub */
+        .hero-section {
+            background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)), 
+                        url('./wallpaper%20RBS%201440x900.png'); /* %20 substitui espaços no GitHub */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .project-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(30, 64, 175, 0.15);
+        }
+
+        .ref-tag { background-color: #d97706; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <img src="./logo.jpeg" alt="RBS Logo" class="h-10 md:h-12">
+            <div class="flex items-center space-x-4">
+                <a href="https://wa.me/5521999999999" target="_blank" class="rbs-bg-blue text-white px-5 py-2 rounded-lg font-bold hover:bg-blue-800 transition text-sm">
+                    <i class="fab fa-whatsapp mr-2"></i>Orçamento
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-section py-16 text-center text-white">
+        <div class="container mx-auto px-6">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Catálogo de Projetos</h1>
+            <p class="text-gray-300 mb-8 max-w-2xl mx-auto italic">RBS Desenvolvimento Imobiliário - Engenharia em Maricá.</p>
+            
+            <div class="max-w-xl mx-auto relative">
+                <input type="text" id="inputBusca" onkeyup="filtrarProjetos()" placeholder="Pesquisar por REF ou título..." 
+                    class="w-full p-4 rounded-full text-gray-800 shadow-xl outline-none focus:ring-2 focus:ring-blue-500">
+                <i class="fa-solid fa-magnifying-glass absolute right-5 top-5 text-gray-400"></i>
+            </div>
+        </div>
+    </section>
+
+    <main class="container mx-auto px-6 py-12">
+        <div id="grid-projetos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <div class="col-span-full text-center py-10 text-gray-400" id="loading">
+                <i class="fa-solid fa-circle-notch animate-spin text-3xl mb-2"></i>
+                <p>Sincronizando com o Google Sheets...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t py-10 mt-10">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-gray-500 text-sm">© 2026 RBS Desenvolvimento Imobiliário</p>
+        </div>
+    </footer>
+
+    <script>
+        let baseProjetos = [];
+        const googleSheetsUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTv4irqo91ud2EwfFMaUrg1DAHuSGhADQOQ7Gmf_C1WfNiy2s9rJ8YOEaBtoJ8BtoGUuitNJmzN0ULh/pub?gid=1343046867&single=true&output=csv";
+
+        Papa.parse(googleSheetsUrl, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                baseProjetos = results.data;
+                renderizarProjetos(baseProjetos);
+                document.getElementById('loading').style.display = 'none';
+            },
+            error: function() {
+                document.getElementById('loading').innerHTML = '<p class="text-red-500">Erro na conexão com o Google Sheets.</p>';
+            }
+        });
+
+        function renderizarProjetos(lista) {
+            const container = document.getElementById('grid-projetos');
+            container.innerHTML = '';
+
+            lista.forEach(proj => {
+                // Se a imagem não for um link HTTP, adicionamos ./ para o GitHub
+                const imgUrl = proj.Imagem.startsWith('http') ? proj.Imagem : `./${proj.Imagem}`;
+
+                container.innerHTML += `
+                    <div class="bg-white rounded-xl overflow-hidden project-card flex flex-col h-full">
+                        <div class="relative h-44 bg-gray-200">
+                            <img src="${imgUrl}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=Sem+Foto'">
+                            <span class="absolute top-2 left-2 ref-tag text-white text-[10px] font-bold px-2 py-1 rounded">REF: ${proj.REF}</span>
+                        </div>
+                        <div class="p-5 flex-grow text-center">
+                            <h3 class="font-bold text-md text-blue-900 leading-tight mb-4">${proj.Titulo}</h3>
+                            <div class="text-gray-500 mb-6">
+                                <p class="text-xs font-semibold">Área: ${proj.Area}m²</p>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1 border-t pt-4 text-gray-400">
+                                <div class="text-center"><i class="fa-solid fa-maximize text-xs"></i><p class="text-[9px] mt-1">${proj.Terreno}</p></div>
+                                <div class="text-center border-l"><i class="fa-solid fa-bed text-xs"></i><p class="text-[9px] mt-1">${proj.Quartos}</p></div>
+                                <div class="text-center border-l"><i class="fa-solid fa-car text-xs"></i><p class="text-[9px] mt-1">${proj.Vagas}</p></div>
+                                <div class="text-center border-l"><i class="fa-solid fa-toilet text-xs"></i><p class="text-[9px] mt-1">${proj.Banheiros}</p></div>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/5521999999999?text=Interesse no projeto REF:${proj.REF}" 
+                           target="_blank" class="block text-center py-3 bg-gray-50 text-blue-800 font-bold border-t hover:bg-blue-600 hover:text-white transition text-xs">
+                            Consultar
+                        </a>
+                    </div>`;
+            });
+        }
+
+        function filtrarProjetos() {
+            const termo = document.getElementById('inputBusca').value.toLowerCase();
+            const filtrados = baseProjetos.filter(proj => 
+                (proj.Titulo || "").toLowerCase().includes(termo) || 
+                (proj.REF || "").toLowerCase().includes(termo)
+            );
+            renderizarProjetos(filtrados);
+        }
+    </script>
+</body>
+</html>
